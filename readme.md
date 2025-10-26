@@ -60,9 +60,10 @@ instala las depencias:
 
 Con el entorno virtual activado, ejecutar el siguiente comando:
 ```bash
+  cd source
   python main.py
 ```
 No hace falta introducir ningún argumento adicional.
 
-La primera vez que se ejecute Selenium descargará el ChromeDriver (webdriver) compatible con nuestra versión de Chrome,
+La primera vez que se ejecute, Selenium descargará el ChromeDriver (webdriver) compatible con nuestra versión de Chrome,
 por lo que puede demorar un tiempo extra.

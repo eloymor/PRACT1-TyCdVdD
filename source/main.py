@@ -12,8 +12,6 @@ from utils import create_dataset
 
 BASE_URL = "https://www.aemet.es/es/serviciosclimaticos/datosclimatologicos/efemerides_extremos?w=0&k=esp&datos=det"
 
-# La utilizaremos para limpiar el nombre del fichero a guardar
-
 def main():
 
     # dict que contendrá los observatorios con sus datos
@@ -30,12 +28,6 @@ def main():
             cookies.find_element(By.CLASS_NAME, 'boton_cookies').click()
     except Exception as e:
         print(f"No se pudo aceptar el pop-up de cookies. Error: {e}")
-
-    # Los comandos "wait.until(EC.presence_of_element_located(..." esperan hasta que se cargue el elemento
-    # a buscar o hasta el tiempo de espera configurado (10 sec). Si no lo configuramos así, el bot (webdriver)
-    # irá más rápido que la conexión web, interaccionado con elementos que aún no están disponibles.
-
-    # "EC.presence_of_all_elements_located(..." para buscar más de un elemento (devuelve una lista de elementos)
 
     try:
         # Obtenemos todos los observatorios
@@ -67,13 +59,12 @@ def main():
             )
             todas_variables_txt = todas_variables.text # Seleccionaremos por nombre
 
-            # Obtenemos los 3 selectores del formulario. La lista de observatorios, meses y variables
-            # Los utilizaremos para seleccionar los valores correspondientes
+            # Obtenemos los 3 selectores del formulario.
             select_meses = Select(driver.find_element(By.ID, "meses"))
             select_variables = Select(driver.find_element(By.ID, "variables"))
             select_observatorios = Select(driver.find_element(By.ID, "observatorios"))
 
-            # Seleccionamos los valores correspondientes
+            # Seleccionamos los valores correspondientes de cada selector
             select_meses.select_by_visible_text(anual_txt)
             select_variables.select_by_visible_text(todas_variables_txt)
             select_observatorios.deselect_all() # desmarcamos cualquier opción seleccionada
