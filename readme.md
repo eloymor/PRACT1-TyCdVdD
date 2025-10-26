@@ -33,6 +33,15 @@ webdriver compatible con nuestra versión de Chrome.
 
 ## Instalación
 
+Descargar el proyecto desde GitHub:
+```bash
+  git clone https://github.com/eloymor/PRACT1-TyCdVdD.git
+```
+Moverse al directorio del proyecto:
+```bash
+  cd PRACT1-TyCdVdD
+```
+
 Se recomienda utilizar un entorno virtual.
 - Creación del entorno virtual
 ```bash
@@ -51,14 +60,14 @@ Se recomienda utilizar un entorno virtual.
   pip install -r requirements.txt
 ```
 **Opcional**: Si se dispone del gestor [UV](https://github.com/astral-sh/uv), el siguente comando crea el entorno virtual y
-instala las depencias:
+instala las dependencias:
 ```bash
   uv sync 
 ```
 
 ## Ejecución
 
-Con el entorno virtual activado, ejecutar el siguiente comando:
+Con el entorno virtual activado, ejecutar los siguientes comandos:
 ```bash
   cd source
   python main.py
