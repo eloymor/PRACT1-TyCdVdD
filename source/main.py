@@ -14,8 +14,9 @@ BASE_URL = "https://www.aemet.es/es/serviciosclimaticos/datosclimatologicos/efem
 
 def main():
 
-    # dict que contendrá los observatorios con sus datos
+    # dict que contendrá los observatorios con sus datos y los nombres e IDs de las variables
     dict_observatorios = {}
+    variables_dict = {}
 
 
     driver = get_webdriver()
@@ -45,8 +46,9 @@ def main():
                 EC.presence_of_all_elements_located((By.XPATH, '//select[@id="observatorios"]/option'))
             )
             observatorio = observatorios[i]
-            # guardamos el nombre del observatorio antes de enviar el formulario
+            # guardamos el nombre e ID del observatorio antes de enviar el formulario
             nombre_observatorio = observatorio.text
+            id_observatorio = observatorio.get_attribute("value")
 
             # Selector "Meses". El último mes corresponde al valor "anual", el que utilizaremos
             anual = wait.until(
@@ -54,19 +56,25 @@ def main():
             anual_txt = anual.text # Seleccionaremos por nombre
 
             # Selector "Variables". La última variable corresponde al valor "Ver todas"
-            todas_variables = wait.until(
+            ver_todas_variables = wait.until(
                 EC.presence_of_element_located((By.XPATH, '//select[@id="variables"]/option[last()]'))
             )
-            todas_variables_txt = todas_variables.text # Seleccionaremos por nombre
+            ver_todas_variables_txt = ver_todas_variables.text # Seleccionaremos por nombre
+
 
             # Obtenemos los 3 selectores del formulario.
             select_meses = Select(driver.find_element(By.ID, "meses"))
             select_variables = Select(driver.find_element(By.ID, "variables"))
             select_observatorios = Select(driver.find_element(By.ID, "observatorios"))
 
+            # Obtenemos el ID (value) y nombre (text) de cada variable. Solo lo extraemos una vez
+            if i == 0:
+                variables_dict = {variable.text: variable.get_attribute('value')
+                                  for variable in select_variables.options}
+
             # Seleccionamos los valores correspondientes de cada selector
             select_meses.select_by_visible_text(anual_txt)
-            select_variables.select_by_visible_text(todas_variables_txt)
+            select_variables.select_by_visible_text(ver_todas_variables_txt)
             select_observatorios.deselect_all() # desmarcamos cualquier opción seleccionada
             select_observatorios.select_by_index(i) # y seleccionamos el observatorio correspondiente
 
@@ -98,11 +106,14 @@ def main():
             print("-" * 50)
 
             # Guardamos los datos en un objeto Observatorio, dentro del diccionario de observatorios
-            dict_observatorios[nombre_observatorio] = Observatorio(nombre_observatorio, variables, valores)
+            dict_observatorios[nombre_observatorio] = Observatorio(nombre=nombre_observatorio,
+                                                                   id_obs=id_observatorio,
+                                                                   variables=variables,
+                                                                   valores=valores)
 
 
         # Guardamos el diccionario de observatorios en un archivo csv
-        create_dataset(dict_observatorios)
+        create_dataset(dict_observatorios, variables_dict)
 
     except Exception as e:
         print(e)
