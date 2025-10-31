@@ -1,4 +1,3 @@
-
 class Observatorio:
     def __init__(self,
                  nombre: str,
@@ -20,9 +19,10 @@ class Observatorio:
                 f" variables={self.variables}, valores={self.valores})")
 
     def get_table(self):
+        """Devuelve una tabla de datos del observatorio"""
         return {
-            "observatorio": [self.nombre] * len(self),
-            "id": [self.id_obs] * len(self),
+            "observatorio": [self.nombre] * len(self), # fill-down
+            "id": [self.id_obs] * len(self), # fill-down
             "variables": self.variables,
             "valores": self.valores
         }

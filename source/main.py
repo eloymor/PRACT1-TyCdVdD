@@ -1,10 +1,7 @@
-import os
 import time
-import re
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait, Select
 from selenium.webdriver.support import expected_conditions as EC
-import pandas as pd
 from webdriver import get_webdriver
 from observatorio import Observatorio
 from utils import create_dataset

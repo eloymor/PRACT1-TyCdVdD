@@ -14,13 +14,20 @@ def create_dataset(data: dict[str, Observatorio], mapping: dict[str, str]):
     :return: None
     """
     dataset = pd.DataFrame()
+    # iteremaos sobre la tabla de cada observatorio y concatenamos en un dataframe
     for observatorio in data.values():
         df = pd.DataFrame(data=observatorio.get_table())
         dataset = pd.concat([dataset, df], axis=0)
 
-    dataset["id_variables"] = dataset["variables"].map(mapping)
+    dataset["id_variables"] = dataset["variables"].map(mapping) # columna id_variables
+    dataset = dataset.rename(columns={"id": "id_observatorio"})
 
+    # extraemos el valor y la fecha de la columna valores, desempaquetamos en 2 columnas distintas
     dataset["valor"], dataset["fecha"] = zip(*dataset["valores"].apply(extract_value_and_date))
+
+    # reordenamos y quitamos la columna valores (contenía el valor + fecha)
+    col_finales = ["id_observatorio", "observatorio", "variables", "id_variables", "valor", "fecha"]
+    dataset = dataset[col_finales]
 
     if not os.path.exists("../dataset"):
         os.makedirs("../dataset")
@@ -32,15 +39,16 @@ def extract_value_and_date(row: str) -> tuple[float | str, str | float]:
     """
     Extrae el valor y la fecha de una fila de datos.
     :param row: Fila de datos en formato str.
-    :return: Tupla con el valor, día, mes y año extraídos.
+    :return: Tupla con el valor y fecha extraídos.
     """
 
     month_map = {
         'ene': 1, 'feb': 2, 'mar': 3, 'abr': 4,
         'may': 5, 'jun': 6, 'jul': 7, 'ago': 8,
-        'sep': 9, 'oct': 10, 'nov': 11, 'dic': 12
+        'sept': 9, 'oct': 10, 'nov': 11, 'dic': 12
     }
 
+    # regex para extraer caracteres dentro de ()
     re_exp = r'\(([^)]*)\)'
     value = None
     day = None
@@ -49,13 +57,14 @@ def extract_value_and_date(row: str) -> tuple[float | str, str | float]:
 
     # Intentamos extraer el dia, mes y año
     matches = re.findall(re_exp, row)
-    if 0 < len(matches) < 2:
-        fecha_str = matches[0].replace("(", "").replace(")", "").strip()
+
+    if 0 < len(matches) < 2: # ejemplo: "(ago. 2003)"
+        fecha_str = matches[0].replace("(", "").replace(")", "").strip() # solo trabajamos con la 1a coincidencia
         fechas = fecha_str.split(" ")
-        if len(fechas) == 2:
+        if len(fechas) == 2: # ejemplo: ["ago.", "2003"]
             month = fechas[0].removesuffix(".")
             year = fechas[1]
-        if len(fechas) > 2:
+        if len(fechas) > 2: # ejemplo: ["1", "ago.", "2003"]
             try:
                 day = int(fechas[0])
             except ValueError:
